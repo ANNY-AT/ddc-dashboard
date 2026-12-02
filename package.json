@@ -1,8 +1,12 @@
 {
-  "name": "personal-dashboard",
+  "name": "ddc-dashboard",
   "private": true,
-  "version": "1.0.0",
-  "description": "个人工作台（Blob 同步版）。平台构建时会自动安装下面的依赖。",
+  "version": "1.1.0",
+  "description": "ddc 的个人工作台。纯静态页 + EdgeOne Pages 边缘函数。平台构建时会自动安装下面的依赖。",
+  "scripts": {
+    "build": "echo \"static site, nothing to build\"",
+    "dev": "npx --yes serve -l 8080 ."
+  },
   "dependencies": {
     "@edgeone/pages-blob": "latest"
   }
