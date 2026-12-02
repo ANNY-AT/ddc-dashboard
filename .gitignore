@@ -28,3 +28,9 @@ _final_*.png
 # 本地环境变量
 .env
 .env.local
+
+# 同步数据库（运行时生成，不进仓库）
+data/
+*.db
+*.db-wal
+*.db-shm

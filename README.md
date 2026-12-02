@@ -28,29 +28,32 @@
 │   ├── home.js                # 总览（含发光星球、迷你折线）
 │   ├── radar.js  ideas.js  repro.js  notes.js
 │   └── lab.js    plan.js   recap.js
+├── server.py                  # 托管服务：静态 + POST /api/sync（SQLite）
 ├── edge-functions/
-│   └── api/sync.js            # 同步函数 → POST /api/sync
+│   └── api/sync.js            # EdgeOne 备选同步函数
 ├── manifest.json              # 添加到主屏幕用
 ├── icon.png                   # 512px 图标
 ├── package.json               # 只声明 @edgeone/pages-blob，平台构建时自动装
 └── 工作台配置.md               # 详细设计说明与变更记录
 ```
 
-## 部署到 EdgeOne Pages
+## 部署
 
-前置：GitHub 仓库（本项目已推送）。
+现在跑在 WorkBuddy 云托管上（Python + SQLite，单端口 HTTP 服务），线上地址：
 
-1. 打开 https://edgeone.ai/pages/new ，用腾讯云账号登录
-2. 选择 **导入 Git 仓库**，授权 GitHub，选中本仓库
-3. 项目配置：
-   - 框架预设：**其他 / Other**（不要选 Next.js 之类）
-   - 构建命令：**留空**
-   - 输出目录：**`./`**（或者留空，默认就是根目录）
-   - 根目录：`./`
-4. 点部署，等 1-2 分钟，拿到 `https://xxx.edgeone.cool` 域名
+**https://ddc-dashboard.app.workbuddy.host/?sharecode=MTBXXUED4E**
 
-`edge-functions/api/sync.js` 会被平台自动识别成 `POST /api/sync`，
-`package.json` 里的 `@edgeone/pages-blob` 也会在构建时自动安装，不用手动建命名空间。
+`server.py` 一个文件包了两件事：静态托管 + `/api/sync` 同步接口（SQLite 落盘，
+密码只存 PBKDF2 加盐派生值）。前端用相对路径 `/api/sync`，所以**同源部署后不用配任何地址**，
+设置里只填用户名和密码。
+
+改完代码要更新线上，重新发布一次即可（链接不变）。
+
+### 备选：EdgeOne Pages
+
+仓库里仍保留 `edge-functions/api/sync.js`（Blob 版同步函数），如果你想换到 EdgeOne：
+导入本仓库 → 框架选「其他」、构建命令留空、输出目录 `./`。见 `部署指南.md`。
+
 
 ## 手机端
 
@@ -63,5 +66,6 @@
 
 ## 本地预览
 
-直接双击 `index.html` 即可，无需构建、无依赖。雷达抓取 GitHub API 走浏览器直连，
+双击 `index.html` 就能看界面（同步不可用，因为要后端）。
+想连同步一起跑：`PORT=8899 python server.py`，然后开 http://127.0.0.1:8899 。雷达抓取 GitHub API 走浏览器直连，
 未配置 Token 时每小时 60 次限额，配了 Token 提到 5000 次（在「设置」里填）。
