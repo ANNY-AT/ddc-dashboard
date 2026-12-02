@@ -1,0 +1,19 @@
+{
+  "name": "ddc的工作台",
+  "short_name": "ddc",
+  "description": "每天扫 AI 情报、攒点子、复现项目、记多 agent 实验",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050809",
+  "theme_color": "#080d0e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
