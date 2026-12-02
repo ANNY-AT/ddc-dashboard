@@ -138,7 +138,7 @@ const Radar = {
         <div class="kpi b"><div class="t">🐙 仓库条目</div><div class="v">${nRepo}<small>条</small></div><div class="s">覆盖率 ${repoCover}%</div></div>
         <div class="kpi v"><div class="t">🔗 精选入口</div><div class="v">${totalEntries}<small>个</small></div><div class="s">模型 ${nModel} · 玩法 ${nPlay} · 资讯 ${nNews}</div></div>
         <div class="kpi a"><div class="t">🧹 过滤噪音</div><div class="v">${this.dropped}<small>条</small></div><div class="s">破解 / 搬运 / 非 AI</div></div>
-        <div class="kpi g"><div class="t">🕒 上次抓取</div><div class="v" style="font-size:14px">${age}</div><div class="s">缓存 30 分钟</div></div>
+        <div class="kpi g"><div class="t">🕒 上次抓取</div><div class="v" style="font-size:14px">${age}</div><div class="s">每天首次打开自动更新</div></div>
       </div>
       <div class="src-grid">
         ${rows.map(r => `<div class="src ${r.cls}">
@@ -149,7 +149,7 @@ const Radar = {
           ${Util.bar(r.pct)}
         </div>`).join('')}
       </div>
-      <div class="flexline" style="margin-top:11px"><span>本次抓取窗口：近 ${cache && cache.range ? cache.range : this.range} 天</span><span>${this.loading ? '抓取中…' : '已就绪'}</span></div>`;
+      <div class="flexline" style="margin-top:11px"><span>本次抓取窗口：近 ${cache && cache.range ? cache.range : this.range} 天</span><span>${this.loading ? '抓取中…' : '每天首次打开自动更新 · 也可手动刷新'}</span></div>`;
   },
 
   renderTabs(){
@@ -228,7 +228,9 @@ const Radar = {
   async load(force){
     if (this.loading) return;
     const cache = Store.get('_radarCache', null);
-    if (!force && cache && Date.now() - cache.at < 30 * 60e3 && cache.range === this.range){
+    // 每天第一次打开必抓一次：缓存不是今天的就作废；当天之内复用，不重复烧接口额度
+    const sameDay = !!(cache && cache.at && Util.dateOf(new Date(cache.at)) === Util.today());
+    if (!force && sameDay && cache.range === this.range){
       this.items = cache.items;
       this.rawTotal = cache.rawTotal || cache.items.length;
       this.uniqTotal = cache.uniqTotal || cache.items.length;
